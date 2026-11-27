@@ -1,0 +1,12 @@
+diff -ruN a/crates/coordinator/Cargo.toml b/crates/coordinator/Cargo.toml
+--- a/crates/coordinator/Cargo.toml	2026-11-27 20:44:28
++++ b/crates/coordinator/Cargo.toml	2026-11-27 20:44:29
+@@ -11,7 +11,7 @@
+ tokio = { version = "1.53", features = ["sync", "fs", "io-util", "rt", "time"] }
+ async-nats = { version = "0.50", default-features = false, features = ["server_2_10", "server_2_11", "aws-lc-rs"], optional = true }
+ zenoh = { version = "1.10.0", default-features = false, features = ["auth_pubkey", "transport_multilink", "transport_compression", "transport_quic", "transport_tcp", "transport_tls", "transport_udp"], optional = true }
+-rdkafka = { version = "0.39", features = ["cmake-build"], optional = true }
++rdkafka = { version = "0.39", features = ["dynamic-linking"], optional = true }
+ redis = { version = "1.6", features = [ "tokio-comp", "tokio-rustls-comp", "tls-rustls-insecure", "tls-rustls", "cluster-async", "sentinel"], optional = true }
+ 
+ [features]

@@ -1,0 +1,24 @@
+# Nix build outputs
+/result
+/result-*
+
+# direnv / nix-direnv cache
+/.direnv/
+
+# Rust artifacts from non-nix builds
+/target/
+
+# Node artifacts from non-nix tooling
+node_modules/
+
+# Editors and OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+/.vscode/
+/.idea/
+
+# Local env files
+/.env
+/.env.*

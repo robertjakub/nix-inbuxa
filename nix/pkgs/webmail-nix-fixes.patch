@@ -1,0 +1,24 @@
+diff -ruN a/package-lock.json b/package-lock.json
+--- a/package-lock.json	2026-11-27 20:22:22
++++ b/package-lock.json	2026-11-27 20:22:22
+@@ -3074,6 +3074,8 @@
+     },
+     "web/node_modules/@vitejs/plugin-react": {
+       "version": "6.1.1",
++      "resolved": "https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-6.1.1.tgz",
++      "integrity": "sha512-yxLaQV9gkhS8ezJqCM6+ndU7mDY6gqAg75NQ+0IjwEI8IYOmQCgkRwHKVSfWXW076DsqMo0Dk+0FK1U+M5RgFw==",
+       "dev": true,
+       "license": "MIT",
+       "dependencies": {
+diff -ruN a/web/package.json b/web/package.json
+--- a/web/package.json	2026-11-27 20:22:22
++++ b/web/package.json	2026-11-27 20:22:22
+@@ -6,7 +6,7 @@
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+-    "build": "tsc -p tsconfig.json --noEmit && vite build && node ../scripts/precompress.mjs dist",
++    "build": "vite build && node ../scripts/precompress.mjs dist",
+     "preview": "vite preview",
+     "typecheck": "tsc -p tsconfig.json --noEmit",
+     "test": "vitest run"
