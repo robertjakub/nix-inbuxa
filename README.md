@@ -1,9 +1,12 @@
-# nixos-inbuxa
+# nix-inbuxa
 
 Nix flake packaging the [inbuxa](https://git.coffeylabs.org/inbuxa/) mail
 stack: the **server** (a Stalwart fork), the **webmail** client and the
 **admin console**, as three independent packages plus NixOS service modules
 for each.
+
+Repo: <https://github.com/robertjakub/nix-inbuxa> — flake-ref
+`github:robertjakub/nix-inbuxa`.
 
 | Output | Upstream | Version |
 | --- | --- | --- |
@@ -28,7 +31,7 @@ or, from another flake:
 
 ```nix
 {
-  inputs.inbuxa.url = "github:<org>/nixos-inbuxa";
+  inputs.inbuxa.url = "github:robertjakub/nix-inbuxa";
 
   # e.g. in a dev shell or package:
   environment.systemPackages = [ inputs.inbuxa.packages.${pkgs.system}.inbuxa-server ];
