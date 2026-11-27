@@ -161,7 +161,7 @@ in {
             (lib.optionalAttrs (publicUrl != null) {PUBLIC_URL = publicUrl;})
             (lib.optionalAttrs (adminUrl != null) {ADMIN_URL = adminUrl;})
             cfg.settings
-            (lib.mapAttrs (name: _: {"${name}_FILE" = "${credentialDir}/${name}";}) cfg.credentials)
+            (lib.mapAttrs' (name: _: lib.nameValuePair "${name}_FILE" "${credentialDir}/${name}") cfg.credentials)
           ];
 
           serviceConfig = {

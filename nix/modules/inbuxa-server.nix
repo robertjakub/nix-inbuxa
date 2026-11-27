@@ -193,7 +193,7 @@ in {
         (lib.optionalAttrs (webmailUrl != null) {
           INBUXA_WEBMAIL_URL = webmailUrl;
         })
-        (lib.mapAttrs (name: _: {"INBUXA_${name}_FILE" = "/run/credentials/inbuxa-server.service/${name}";}) cfg.credentials)
+        (lib.mapAttrs' (name: _: lib.nameValuePair "INBUXA_${name}_FILE" "/run/credentials/inbuxa-server.service/${name}") cfg.credentials)
         (lib.optionalAttrs (
           cfg.webServer != "none" && !cfg.environment ? "INBUXA_MAIL_PROXY_TRUSTED_NETWORKS"
         ) {INBUXA_MAIL_PROXY_TRUSTED_NETWORKS = "127.0.0.1";})
