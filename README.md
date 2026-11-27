@@ -1,9 +1,9 @@
 # nix-inbuxa
 
 Nix flake packaging the [inbuxa](https://git.coffeylabs.org/inbuxa/) mail
-stack: the **server** (a Stalwart fork), the **webmail** client and the
-**admin console**, as three independent packages plus NixOS service modules
-for each.
+stack: the **server** (a Stalwart fork), the **webmail** client, the
+**admin console** and the **CLI**, as four independent packages plus NixOS
+service modules for the services.
 
 Repo: <https://github.com/robertjakub/nix-inbuxa> — flake-ref
 `github:robertjakub/nix-inbuxa`.
@@ -13,6 +13,7 @@ Repo: <https://github.com/robertjakub/nix-inbuxa> — flake-ref
 | `inbuxa-server` | [inbuxa-server](https://git.coffeylabs.org/inbuxa/inbuxa-server) | 27.1-rc.49 |
 | `inbuxa-webmail` | [inbuxa-webmail](https://git.coffeylabs.org/inbuxa/inbuxa-webmail) | 27.1-rc.16 |
 | `inbuxa-admin` | [inbuxa-admin](https://git.coffeylabs.org/inbuxa/inbuxa-admin) | 27.1-rc.24 |
+| `inbuxa-cli` | [inbuxa-cli](https://git.coffeylabs.org/inbuxa/inbuxa-cli) | 27.1-rc.3 |
 
 Platforms: `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, `aarch64-darwin`
 (NixOS modules, obviously, only apply to Linux).
@@ -25,6 +26,7 @@ From the flake root:
 nix build .#inbuxa-server   # mail server; binary: result/bin/inbuxa
 nix build .#inbuxa-webmail  # webmail;       entrypoint: result/bin/inbuxa-webmail
 nix build .#inbuxa-admin    # static admin console SPA in result/share/inbuxa-admin
+nix build .#inbuxa-cli      # CLI admin tool (registries, settings apply)
 ```
 
 or, from another flake:

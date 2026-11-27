@@ -22,12 +22,13 @@
         inbuxa-server = pkgs.callPackage ./nix/pkgs/inbuxa-server.nix {};
         inbuxa-admin = pkgs.callPackage ./nix/pkgs/inbuxa-admin.nix {};
         inbuxa-webmail = pkgs.callPackage ./nix/pkgs/inbuxa-webmail.nix {};
+        inbuxa-cli = pkgs.callPackage ./nix/pkgs/inbuxa-cli.nix {};
         default = inbuxa-server;
       }
     );
 
     overlays.default = final: prev: {
-      inherit (self.packages.${final.stdenv.hostPlatform.system}) inbuxa-server inbuxa-admin inbuxa-webmail;
+      inherit (self.packages.${final.stdenv.hostPlatform.system}) inbuxa-server inbuxa-admin inbuxa-webmail inbuxa-cli;
     };
 
     nixosModules.inbuxa-webmail = import ./nix/modules/inbuxa-webmail.nix {inherit self;};
@@ -54,6 +55,7 @@
           inbuxa-admin = self.packages.${system}.inbuxa-admin;
           inbuxa-webmail = self.packages.${system}.inbuxa-webmail;
           inbuxa-server = self.packages.${system}.inbuxa-server;
+          inbuxa-cli = self.packages.${system}.inbuxa-cli;
         }
         // nixpkgs.lib.optionalAttrs (nixpkgs.lib.hasSuffix "-linux" system) {
           # Eval-only module checks: force the NixOS module configs without
@@ -137,6 +139,11 @@
         type = "app";
         program = "${self.packages.${system}.inbuxa-webmail}/bin/inbuxa-webmail";
         meta.description = "inbuxa webmail client";
+      };
+      inbuxa-cli = {
+        type = "app";
+        program = "${self.packages.${system}.inbuxa-cli}/bin/inbuxa-cli";
+        meta.description = "inbuxa command-line admin client";
       };
       default = self.apps.${system}.inbuxa-server;
     });
