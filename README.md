@@ -114,6 +114,13 @@ fronted `webServer` covers HTTP/JMAP/admin only.
 `EXPORT_S3_ACCESS_KEY`, `EXPORT_S3_SECRET_KEY`. `environment` passes plain
 vars (`INBUXA_METRICS_PROMETHEUS_USERNAME`, ...).
 
+Store-layout upgrades: `autoUpgrade` (default) runs the package's
+`--upgrade-store` before start, so a pending step is applied and reported as
+a visible start step of its own (the server boots the store itself either
+way, and refuses to serve when migration fails). In a cluster, a
+non-rolling-safe step waits for the other nodes under `--upgrade-store` and
+refuses when they stay up — stop them first.
+
 ### `services.inbuxa-webmail`
 
 The webmail is a node service; with `webServer` set it gets a TLS front.

@@ -120,6 +120,11 @@
           in
             pkgs.runCommand "inbuxa-server-module-eval" {} ''
               test -n "${eval.config.systemd.services.inbuxa-server.serviceConfig.ExecStart}"
+              case "${toString eval.config.systemd.services.inbuxa-server.serviceConfig.ExecStartPre}" in
+                *"--upgrade-store") ;;
+                *) echo "autoUpgrade should add an ExecStartPre --upgrade-store" >&2; exit 1 ;;
+              esac
+              test "${toString eval.config.systemd.services.inbuxa-server.serviceConfig.TimeoutStartSec}" = "1h"
               case "${eval.config.systemd.services.inbuxa-server.environment.CONFIG_PATH}" in
                 /nix/store/*-inbuxa-config.toml) ;;
                 *) echo "CONFIG_PATH should be the generated settings file" >&2; exit 1 ;;

@@ -10,3 +10,33 @@ diff -ruN a/crates/coordinator/Cargo.toml b/crates/coordinator/Cargo.toml
  redis = { version = "1.6", features = [ "tokio-comp", "tokio-rustls-comp", "tls-rustls-insecure", "tls-rustls", "cluster-async", "sentinel"], optional = true }
  
  [features]
+diff -ruN a/crates/main/src/main.rs b/crates/main/src/main.rs
+--- a/crates/main/src/main.rs	2026-11-28 00:00:00
++++ b/crates/main/src/main.rs	2026-11-28 00:00:00
+@@ -89,9 +89,12 @@
+     // Migrate database
+     if let Err(err) = migration::try_migrate(&init.inner.build_server()).await {
++        // nix: say why and exit nonzero — a bare Ok(()) here leaves the
++        // error in an unflushed collector and reads as a clean stop
++        eprintln!("Failed to migrate the database, aborting startup: {err}");
+         trc::event!(
+             Server(trc::ServerEvent::StartupError),
+             Details = "Failed to migrate database, aborting startup.",
+             Reason = err,
+         );
+-        return Ok(());
++        std::process::exit(1);
+     }
+diff -ruN a/crates/migration/src/fork_subspaces.rs b/crates/migration/src/fork_subspaces.rs
+--- a/crates/migration/src/fork_subspaces.rs	2026-11-28 00:00:00
++++ b/crates/migration/src/fork_subspaces.rs	2026-11-28 00:00:00
+@@ -401,5 +401,8 @@
+     let matches = if prefix.compared {
+         originals.values == copies.values
+     } else {
++        // nix: a count above the originals means rows this release wrote
++        // into the new subspace during a failed start; an under-copy is
++        // still an error
++        originals.count <= copies.count
+-        originals.count == copies.count
+     };

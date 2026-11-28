@@ -52,6 +52,20 @@ in {
       description = "The inbuxa-server package to run.";
     };
 
+    autoUpgrade = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Run the package's `--upgrade-store` one-shot before the server
+        starts, so a pending store-layout upgrade is applied and reported as
+        its own visible start step. The pre-start's outcome doesn't gate the
+        start: bootstrap first-starts have no store yet, and the server
+        itself still migrates on boot (and refuses to serve when it can't).
+        Because a large store can copy for minutes, this raises
+        `TimeoutStartSec` to 1h; set false to migrate only by hand.
+      '';
+    };
+
     configFile = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default = null;
@@ -201,6 +215,10 @@ in {
 
       serviceConfig = {
         ExecStart = lib.getExe cfg.package;
+        # `-`: bootstrap first-starts have no store for --upgrade-store to
+        # talk about; the server's own boot remains the gate
+        ExecStartPre = lib.mkIf cfg.autoUpgrade "-${lib.getExe cfg.package} --upgrade-store";
+        TimeoutStartSec = lib.mkIf cfg.autoUpgrade (lib.mkDefault "1h");
         LoadCredential = lib.mapAttrsToList (name: path: "${name}:${path}") cfg.credentials;
         StateDirectory = "inbuxa";
         DynamicUser = true;
