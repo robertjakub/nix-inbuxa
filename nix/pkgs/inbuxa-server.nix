@@ -4,6 +4,7 @@
   rustPlatform,
   fetchFromGitea,
   pkg-config,
+  cacert,
   aws-lc,
   zlib,
   sqlite,
@@ -55,6 +56,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   nativeBuildInputs = [
     pkg-config
     rustPlatform.bindgenHook
+    cacert
   ];
   buildInputs =
     [
