@@ -36,6 +36,19 @@
     if cfg.webmailUrl != null
     then cfg.webmailUrl
     else siblingDomain "inbuxa-webmail";
+
+  # Runs as root (`+` ExecStartPre) so it also reaches files a manual restore
+  # or an older deployment left with the wrong owner or mode. Metadata-only
+  # and conditional: a healthy store costs one walk, nothing is copied, and
+  # on a multi-GB tree only files whose owner or mode is actually wrong are
+  # rewritten. Safe to kill mid-run: the next start re-applies.
+  fixState = pkgs.writeShellScript "inbuxa-server-fix-state" ''
+    state=/var/lib/inbuxa
+    [ -d "$state" ] || exit 0
+    ${pkgs.findutils}/bin/find "$state" ! -user inbuxa -exec ${pkgs.coreutils}/bin/chown inbuxa:inbuxa {} +
+    ${pkgs.findutils}/bin/find "$state" -perm /077 -exec ${pkgs.coreutils}/bin/chmod go-rwx {} +
+    ${pkgs.coreutils}/bin/chmod 700 "$state"
+  '';
 in {
   options.services.inbuxa-server = {
     enable = lib.mkEnableOption ''
@@ -192,6 +205,13 @@ in {
       }
     ];
 
+    users.users.inbuxa = {
+      isSystemUser = true;
+      group = "inbuxa";
+      description = "inbuxa mail server";
+    };
+    users.groups.inbuxa = {};
+
     systemd.services.inbuxa-server = {
       description = "inbuxa mail server";
       wantedBy = ["multi-user.target"];
@@ -215,13 +235,19 @@ in {
 
       serviceConfig = {
         ExecStart = lib.getExe cfg.package;
-        # `-`: bootstrap first-starts have no store for --upgrade-store to
-        # talk about; the server's own boot remains the gate
-        ExecStartPre = lib.mkIf cfg.autoUpgrade "-${lib.getExe cfg.package} --upgrade-store";
+        ExecStartPre = [
+          "+${fixState}"
+        ]
+        ++ lib.optionals cfg.autoUpgrade [
+          # `-`: bootstrap first-starts have no store for --upgrade-store to
+          # talk about; the server's own boot remains the gate
+          "-${lib.getExe cfg.package} --upgrade-store"
+        ];
         TimeoutStartSec = lib.mkIf cfg.autoUpgrade (lib.mkDefault "1h");
         LoadCredential = lib.mapAttrsToList (name: path: "${name}:${path}") cfg.credentials;
+        User = "inbuxa";
+        Group = "inbuxa";
         StateDirectory = "inbuxa";
-        DynamicUser = true;
         Restart = "on-failure";
         RestartSec = 5;
 
@@ -244,7 +270,7 @@ in {
         ProtectControlGroups = lib.mkDefault true;
         SystemCallArchitectures = lib.mkDefault "native";
         UMask = lib.mkDefault "0077";
-        # DynamicUser cannot bind privileged ports (SMTP 25, IMAP 143, ...):
+        # The service user cannot bind privileged ports (SMTP 25, IMAP 143, ...):
         # grant exactly the bind capability, drop everything else.
         AmbientCapabilities = lib.mkDefault ["CAP_NET_BIND_SERVICE"];
         CapabilityBoundingSet = lib.mkDefault ["CAP_NET_BIND_SERVICE"];

@@ -120,9 +120,11 @@
           in
             pkgs.runCommand "inbuxa-server-module-eval" {} ''
               test -n "${eval.config.systemd.services.inbuxa-server.serviceConfig.ExecStart}"
+              test "${eval.config.systemd.services.inbuxa-server.serviceConfig.User}" = "inbuxa"
+              test "${toString eval.config.users.users.inbuxa.isSystemUser}" = "true"
               case "${toString eval.config.systemd.services.inbuxa-server.serviceConfig.ExecStartPre}" in
-                *"--upgrade-store") ;;
-                *) echo "autoUpgrade should add an ExecStartPre --upgrade-store" >&2; exit 1 ;;
+                *"inbuxa-server-fix-state"*"--upgrade-store") ;;
+                *) echo "ExecStartPre should fix state perms, then run --upgrade-store" >&2; exit 1 ;;
               esac
               test "${toString eval.config.systemd.services.inbuxa-server.serviceConfig.TimeoutStartSec}" = "1h"
               case "${eval.config.systemd.services.inbuxa-server.environment.CONFIG_PATH}" in

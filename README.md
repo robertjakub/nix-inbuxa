@@ -121,6 +121,13 @@ way, and refuses to serve when migration fails). In a cluster, a
 non-rolling-safe step waits for the other nodes under `--upgrade-store` and
 refuses when they stay up — stop them first.
 
+The server runs as a dedicated `inbuxa` user, and a root pre-start step
+fixes wrong ownership and modes across `/var/lib/inbuxa` on every start —
+metadata-only, only where they are wrong (a multi-GB store costs a walk,
+never a copy). A store restored from a backup or left behind by an older
+deployment heals itself instead of failing the server with an opaque store
+error.
+
 ### `services.inbuxa-webmail`
 
 The webmail is a node service; with `webServer` set it gets a TLS front.
